@@ -93,16 +93,33 @@ lgtm-observe kafka lag
 ## Development
 
 ```bash
-# Clone and install in editable mode
-cd tools/lgtm-observe
+# Using uv (recommended)
+uv sync --all-extras --dev
+uv run pytest
+uv run ruff check src/
+
+# Or with pip
 pip install -e ".[dev,kafka]"
-
-# Run tests
 pytest
-
-# Lint
 ruff check src/
 ```
+
+## Publishing
+
+This package uses [uv](https://docs.astral.sh/uv/) and PyPI Trusted Publishers for secure, token-free releases.
+
+1. Create a GitHub release with a version tag (e.g., `v0.1.0`)
+2. GitHub Actions automatically builds and publishes to PyPI
+
+### First-time PyPI setup
+
+Add a Trusted Publisher on PyPI:
+- Go to https://pypi.org/manage/project/adjoint-lgtm-observe/settings/publishing/
+- Add GitHub as trusted publisher:
+  - Owner: `Adjoint-uk`
+  - Repository: `lgtm-observe`
+  - Workflow: `publish.yml`
+  - Environment: `pypi`
 
 ## License
 
