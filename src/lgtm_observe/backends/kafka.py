@@ -1,7 +1,6 @@
 """Kafka backend for topic/consumer observability."""
 
 from dataclasses import dataclass
-from typing import Optional
 
 from ..config import get_config
 
@@ -62,19 +61,19 @@ def list_topics() -> list[TopicInfo]:
         List of TopicInfo objects
     """
     config = get_config()
-    KafkaAdminClient = _get_kafka_client()
-    KafkaConsumer = _get_kafka_consumer()
+    admin_cls = _get_kafka_client()
+    consumer_cls = _get_kafka_consumer()
 
     try:
         from kafka import TopicPartition
 
-        admin = KafkaAdminClient(bootstrap_servers=config.kafka_bootstrap)
+        admin = admin_cls(bootstrap_servers=config.kafka_bootstrap)
         topics = admin.list_topics()
 
         # Filter out internal topics
         user_topics = [t for t in topics if not t.startswith("_")]
 
-        consumer = KafkaConsumer(bootstrap_servers=config.kafka_bootstrap)
+        consumer = consumer_cls(bootstrap_servers=config.kafka_bootstrap)
 
         results = []
         for topic in sorted(user_topics):
@@ -109,10 +108,10 @@ def list_consumers() -> list[ConsumerGroupInfo]:
         List of ConsumerGroupInfo objects
     """
     config = get_config()
-    KafkaAdminClient = _get_kafka_client()
+    admin_cls = _get_kafka_client()
 
     try:
-        admin = KafkaAdminClient(bootstrap_servers=config.kafka_bootstrap)
+        admin = admin_cls(bootstrap_servers=config.kafka_bootstrap)
         groups = admin.list_consumer_groups()
 
         results = []
@@ -149,12 +148,12 @@ def get_lag() -> list[ConsumerLag]:
         List of ConsumerLag objects
     """
     config = get_config()
-    KafkaAdminClient = _get_kafka_client()
-    KafkaConsumer = _get_kafka_consumer()
+    admin_cls = _get_kafka_client()
+    consumer_cls = _get_kafka_consumer()
 
     try:
-        admin = KafkaAdminClient(bootstrap_servers=config.kafka_bootstrap)
-        consumer = KafkaConsumer(bootstrap_servers=config.kafka_bootstrap)
+        admin = admin_cls(bootstrap_servers=config.kafka_bootstrap)
+        consumer = consumer_cls(bootstrap_servers=config.kafka_bootstrap)
 
         groups = admin.list_consumer_groups()
 

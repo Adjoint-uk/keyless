@@ -9,8 +9,8 @@ import argparse
 import sys
 import urllib.request
 
+from .backends import kafka, loki, prometheus, tempo
 from .config import get_config
-from .backends import loki, tempo, prometheus, kafka
 
 
 def cmd_logs(args):

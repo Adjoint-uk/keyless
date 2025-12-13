@@ -1,10 +1,10 @@
 """Tempo backend for distributed tracing."""
 
 import json
-import urllib.request
 import urllib.parse
-from datetime import datetime
+import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Optional
 
 from ..config import get_config

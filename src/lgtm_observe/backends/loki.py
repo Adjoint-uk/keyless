@@ -1,10 +1,10 @@
 """Loki backend for log queries."""
 
 import json
-import urllib.request
 import urllib.parse
-from datetime import datetime, timedelta
+import urllib.request
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Optional
 
 from ..config import get_config
