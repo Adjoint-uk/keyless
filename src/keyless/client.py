@@ -127,8 +127,8 @@ class Client:
         checks = {
             "loki": lambda: self._get("loki", "/loki/api/v1/labels"),
             "prometheus": lambda: self._get("prometheus", "/api/v1/query", {"query": "vector(1)"}),
-            "tempo": lambda: self._get("tempo", "/api/echo") if self.config.mode == "direct"
-            else self._get("tempo", "/api/search", {"limit": "1"}),
+            # /api/echo answers plain text, so both modes use a one-trace search, which answers JSON
+            "tempo": lambda: self._get("tempo", "/api/search", {"limit": "1"}),
         }
         for store, check in checks.items():
             try:

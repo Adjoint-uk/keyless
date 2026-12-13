@@ -12,6 +12,7 @@ Queries read the Loki audit tenant with the names the adjoint-infra collector wr
 
 from __future__ import annotations
 
+import re
 import time
 from collections import Counter
 
@@ -38,6 +39,24 @@ def _time(ns: int) -> str:
 
 def _clean(fields: dict) -> dict:
     return {k: v for k, v in fields.items() if present(v)}
+
+
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+
+
+def _person(value):
+    """People appear in OpenBao as oidc-<email>; show them as <person>, since output may be shared or shown."""
+    if isinstance(value, str) and EMAIL.search(value):
+        return EMAIL.sub("<person>", value)
+    return value
+
+
+def _reason(text):
+    """OpenBao errors arrive as '1 error occurred:\n\t* permission denied'. Keep the useful last line."""
+    if not isinstance(text, str):
+        return text
+    lines = [ln.strip(" \t*") for ln in text.splitlines() if ln.strip(" \t*")]
+    return lines[-1] if lines else text.strip()
 
 
 def _join_key(fields: dict) -> str | None:
@@ -76,7 +95,7 @@ def _call_row(r: LogRecord, opa: dict) -> dict:
         "agent.policy.decision": f.get("agent.policy.decision"),
         "http.response.status_code": f.get("http.response.status_code"),
         "opa.decision": (match or {}).get("agent.policy.decision"),
-        "reason": f.get("envoy.response_code_details") or (match or {}).get("error.type"),
+        "reason": _reason(f.get("envoy.response_code_details") or (match or {}).get("error.type")),
         "agent.approval.id": f.get("agent.approval.id"),
         "trace_id": f.get("trace_id"),
     }
@@ -154,10 +173,10 @@ def refused(client: Client, window: Window, spiffe_id: str = "", run_id: str = "
             items.append({
                 "event": f.get("event.name"),
                 "time": _time(r.timestamp_ns),
-                "spiffe.id": f.get("spiffe.id") or f.get("agent.on_behalf_of"),
+                "spiffe.id": _person(f.get("spiffe.id") or f.get("agent.on_behalf_of")),
                 "agent.credential.ref": f.get("agent.credential.ref"),
                 "agent.credential.operation": f.get("agent.credential.operation"),
-                "reason": f.get("error.type"),
+                "reason": _reason(f.get("error.type")),
             })
     items.sort(key=lambda i: i["time"])
 

@@ -104,6 +104,12 @@ def test_ping_reports_each_store():
         "https://grafana.example/api/datasources/proxy/uid/prometheus/api/v1/query?")
 
 
+def test_ping_tempo_in_direct_mode_uses_search():
+    opener = FakeOpener({"status": "success", "data": []}, {"status": "success", "data": {}}, {"traces": []})
+    assert Client(DIRECT, opener).ping() == {"loki": "ok", "prometheus": "ok", "tempo": "ok"}
+    assert opener.requests[2][0].full_url == "http://tempo:3200/api/search?limit=1"
+
+
 def test_tempo_trace_id_is_escaped():
     opener = FakeOpener({"batches": []})
     Client(DIRECT, opener).tempo_trace("../x")

@@ -159,3 +159,23 @@ def test_cli_bad_since_and_query_error(capsys, no_config, monkeypatch):
     monkeypatch.setattr(commands, "refused", boom)
     assert cli.main(["refused"]) == cli.EXIT_QUERY
     assert "HTTP 401" in capsys.readouterr().err
+
+
+def test_people_are_masked_and_errors_shortened():
+    assert commands._person("oidc-someone@example.com") == "<person>"
+    assert commands._person("spiffe://example.test/a") == "spiffe://example.test/a"
+    assert commands._reason("1 error occurred:\n\t* permission denied\n\n") == "permission denied"
+    assert commands._reason("ext_authz_denied") == "ext_authz_denied"
+    assert commands._reason(None) is None
+
+
+def test_refused_masks_person_in_items_and_summary(monkeypatch):
+    person = stream({"service_name": "openbao"}, 8, {"event_name": "agent.secrets.request", "error_type":
+                                                     "1 error occurred:\n\t* permission denied",
+                                                     "agent_on_behalf_of": "oidc-someone@example.com",
+                                                     "agent_credential_ref": "sys/audit"})
+    monkeypatch.setattr(f"{__name__}.BAO", BAO + [person])
+    result = commands.refused(client(FakeLoki()), WINDOW)
+    assert "someone@example.com" not in json.dumps(result.to_dict())
+    row = [i for i in result.items if i.get("agent.credential.ref") == "sys/audit"][0]
+    assert row["spiffe.id"] == "<person>" and row["reason"] == "permission denied"
