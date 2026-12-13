@@ -1,125 +1,98 @@
-# lgtm-observe
+# keyless
 
-**Observability CLI for agentic workflows and event-driven systems.**
+**Ask the audit trail what AI agents did, what they were allowed to do, and what it cost.**
 
-Trace requests across distributed services, debug Kafka consumers, and correlate logs with traces - all from your terminal.
+keyless is a command-line tool and (soon) an MCP server for agent platforms where agents never hold keys: each agent
+has a workload identity (SPIFFE), every outbound call goes through a policy-checking proxy, and credentials are issued
+and audited centrally. It reads the audit trail those components write to Loki, Tempo and Prometheus, and answers
+questions about agents directly instead of making you write LogQL.
 
-Built for teams running AI agents, Kafka pipelines, and microservices on the LGTM stack (Loki, Grafana, Tempo, Prometheus).
+> Status: **step 2 of the rebuild** (`run` and `refused`). This package was `adjoint-lgtm-observe`, a general LGTM + Kafka CLI.
+> It is being rebuilt around agent questions. The question commands land in the next releases.
 
-## Why?
+## Questions it answers
 
-When debugging agentic workflows, you need to:
-- **Trace a request** across multiple services (agent → tool → API → database)
-- **Check Kafka lag** to see if consumers are keeping up
-- **Correlate logs with traces** to find where things went wrong
-- **Do it fast** without clicking through Grafana dashboards
+| Command | Question | Status |
+|---------|----------|--------|
+| `keyless run <run-id>` | What did this run do, in order: proxied calls, policy decisions, approvals | **available** |
+| `keyless access <spiffe-id>` | What was this identity granted, what did it actually call, and what is unused | planned |
+| `keyless refused` | Which calls were refused or had no identity, plus refused OpenBao requests and failed logins | **available** |
+| `keyless cost` | What runs and models cost, against the monthly budget | planned |
+| `keyless mcp` | The same four questions as read-only MCP tools for agents | planned |
+| `keyless status` | Can keyless reach Loki, Tempo and Prometheus | **available** |
+| `keyless config` | The settings in use (the token is never shown) | **available** |
 
-Existing tools are siloed:
-- `logcli` - Loki only
-- `promtool` - Prometheus only
-- `tempo-cli` - Tempo only
+Every command takes `--json` and prints one shape (`"schema": "keyless/v1"`) with the field names of the telemetry
+contract (`spiffe.id`, `agent.run.id`, `agent.policy.decision`, `url.template`, ...), plus a link to the matching
+Grafana dashboard so a person can check what an agent was told.
 
-**lgtm-observe**: All of them + Kafka in one tool. Optimized for the workflow of debugging distributed systems.
+Examples:
+
+```bash
+keyless run demo-keyless-20261212T212709Z --since 2d
+keyless refused --since 24h
+keyless refused --id spiffe://example.test/node-a/reader-agent --json
+```
+
+`run` needs the agent to send its run id in the `x-agent-run-id` header. OpenBao records carry no run id, so
+credential reads are not part of `run`, and `refused --run` leaves OpenBao out.
 
 ## Install
 
 ```bash
-# Core (logs, traces, metrics)
-pip install adjoint-lgtm-observe
-
-# With Kafka support
-pip install adjoint-lgtm-observe[kafka]
-
-# Development
-pip install -e ".[dev,kafka]"
+pip install keyless        # not published under this name yet; see Releasing
+uv tool install keyless
 ```
 
-## Quick Start
+No runtime dependencies beyond the Python standard library (3.10+).
+
+## Configure
+
+keyless only reads. It reaches the stores one of two ways.
+
+**Through Grafana (default).** Loki and Tempo usually sit inside the cluster; Grafana is already reachable and signs
+callers in. keyless calls Grafana's data source proxy with a service-account token (Viewer role):
 
 ```bash
-# Configure endpoints (pick one method)
-
-# Option 1: Environment variables
-export LOKI_URL=http://localhost:3100
-export TEMPO_URL=http://localhost:3200
-export PROMETHEUS_URL=http://localhost:9090
-export KAFKA_BOOTSTRAP=localhost:9093
-
-# Option 2: Config file
-cat > ~/.lgtm-observe.json << 'EOF'
-{
-  "loki_url": "http://localhost:3100",
-  "tempo_url": "http://localhost:3200",
-  "prometheus_url": "http://localhost:9090",
-  "kafka_bootstrap": "localhost:9093"
-}
-EOF
-
-# Check status
-lgtm-observe status
-
-# Query logs
-lgtm-observe logs
-lgtm-observe logs --service myapp --limit 50
-
-# Get traces
-lgtm-observe traces --service myapp
-lgtm-observe trace abc123def456
-
-# Query metrics
-lgtm-observe metrics 'up'
-lgtm-observe metrics 'rate(http_requests_total[5m])'
-
-# Kafka state
-lgtm-observe kafka topics
-lgtm-observe kafka consumers
-lgtm-observe kafka lag
+export KEYLESS_GRAFANA_URL=https://grafana.example.ts.net
+export KEYLESS_GRAFANA_TOKEN_FILE=/run/secrets/keyless-grafana   # or KEYLESS_GRAFANA_TOKEN
+keyless status
 ```
 
-## Commands
+Data source uids default to `loki-audit`, `tempo` and `prometheus`; change them with `KEYLESS_LOKI_UID`,
+`KEYLESS_TEMPO_UID`, `KEYLESS_PROMETHEUS_UID`.
 
-| Command | Description |
-|---------|-------------|
-| `status` | Health check all systems |
-| `config` | Show current configuration |
-| `logs` | Query logs from Loki |
-| `trace <id>` | Get a specific trace |
-| `traces` | Search recent traces |
-| `metrics <query>` | Query Prometheus |
-| `kafka topics` | List topics with message counts |
-| `kafka consumers` | List consumer groups |
-| `kafka lag` | Show consumer lag |
+**Direct.** For jobs inside the cluster or over `kubectl port-forward`. Loki gets `X-Scope-OrgID: audit`
+(`KEYLESS_LOKI_TENANT` to change it):
+
+```bash
+export KEYLESS_MODE=direct
+export KEYLESS_LOKI_URL=http://loki.monitoring.svc.cluster.local:3100
+export KEYLESS_TEMPO_URL=http://tempo.monitoring.svc.cluster.local:3200
+export KEYLESS_PROMETHEUS_URL=http://prometheus.monitoring.svc.cluster.local:9090
+```
+
+Non-secret settings can also live in `~/.config/keyless.json` (or the file named by `KEYLESS_CONFIG`), using the
+same names in lower case without the prefix. A token in that file is refused: tokens come from the environment or a
+token file only. `KEYLESS_TIMEOUT` sets the per-request timeout in seconds (default 15).
+
+Exit codes: `0` success, `1` a store could not be reached or refused the query, `2` settings or usage error.
 
 ## Development
 
 ```bash
-# Using uv (recommended)
 uv sync --all-extras --dev
 uv run pytest
-uv run ruff check src/
-
-# Or with pip
-pip install -e ".[dev,kafka]"
-pytest
-ruff check src/
+uv run ruff check src/ tests/
 ```
 
-## Publishing
+## Releasing
 
-This package uses [uv](https://docs.astral.sh/uv/) and PyPI Trusted Publishers for secure, token-free releases.
-
-1. Create a GitHub release with a version tag (e.g., `v0.1.0`)
-2. GitHub Actions automatically builds and publishes to PyPI
-
-### First-time PyPI setup
-
-Add a Trusted Publisher on PyPI:
-- Go to https://pypi.org/manage/project/adjoint-lgtm-observe/settings/publishing/
-- Add GitHub as trusted publisher:
-  - Owner: `Adjoint-uk`
-  - Repository: `lgtm-observe`
-  - Workflow: `publish.yml`
-  - Environment: `pypi`
+Push a `v*` tag that matches `version` in `pyproject.toml` and `__version__` in `src/keyless/__init__.py`. The
+`Publish to PyPI` workflow (`.github/workflows/release.yml`) checks the match, builds with `uv build`, and publishes
+with PyPI Trusted Publishing (environment `pypi`). Before the first release as `keyless`, add a pending trusted
+publisher for the `keyless` project on PyPI: owner `Adjoint-uk`, repository `lgtm-observe`, workflow `release.yml`,
+environment `pypi`.
 
 ## License
 

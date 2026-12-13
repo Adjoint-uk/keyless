@@ -1,0 +1,40 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "streams",
+    "result": [
+      {
+        "stream": {
+          "service_name": "egress-envoy",
+          "event_name": "agent.policy.decision",
+          "spiffe_id": "spiffe://example.test/node-a/reader-agent",
+          "agent_run_id": "demo-run-1",
+          "agent_provider": "hetzner",
+          "http_request_method": "DELETE",
+          "url_template": "/hetzner/v1/servers/{id}",
+          "agent_policy_decision": "deny",
+          "http_response_status_code": "403"
+        },
+        "values": [["1765574830000000000", "access"]]
+      },
+      {
+        "stream": {"service_name": "egress-envoy"},
+        "values": [
+          ["1765574829000000000", "access", {
+            "structuredMetadata": {
+              "event_name": "agent.policy.decision",
+              "spiffe_id": "spiffe://example.test/node-a/reader-agent",
+              "agent_run_id": "demo-run-1",
+              "agent_provider": "hetzner",
+              "http_request_method": "GET",
+              "url_template": "/hetzner/v1/servers",
+              "agent_policy_decision": "allow",
+              "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+            },
+            "parsed": {}
+          }]
+        ]
+      }
+    ]
+  }
+}
