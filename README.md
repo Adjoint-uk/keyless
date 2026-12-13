@@ -108,17 +108,25 @@ ruff check src/
 
 This package uses [uv](https://docs.astral.sh/uv/) and PyPI Trusted Publishers for secure, token-free releases.
 
-1. Create a GitHub release with a version tag (e.g., `v0.1.0`)
-2. GitHub Actions automatically builds and publishes to PyPI
+1. Bump `version` in `pyproject.toml` and `__version__` in `src/lgtm_observe/__init__.py`, then merge to `main`
+2. Tag that commit and push the tag:
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+3. The `Publish to PyPI` workflow (`.github/workflows/release.yml`) checks the tag matches the
+   `pyproject.toml` version, builds with `uv build`, and publishes to PyPI
 
-### First-time PyPI setup
+To re-run a publish for an existing tag, use Actions > Publish to PyPI > Run workflow.
 
-Add a Trusted Publisher on PyPI:
+### PyPI trusted publisher
+
+The trusted publisher on PyPI must name this workflow:
 - Go to https://pypi.org/manage/project/adjoint-lgtm-observe/settings/publishing/
-- Add GitHub as trusted publisher:
+- GitHub publisher settings:
   - Owner: `Adjoint-uk`
   - Repository: `lgtm-observe`
-  - Workflow: `publish.yml`
+  - Workflow: `release.yml`
   - Environment: `pypi`
 
 ## License

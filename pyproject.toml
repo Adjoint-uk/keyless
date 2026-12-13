@@ -1,6 +1,6 @@
 [project]
 name = "adjoint-lgtm-observe"
-version = "0.1.0"
+version = "0.1.1"
 description = "Observability CLI for agentic workflows and event-driven systems. Query LGTM stack + Kafka from your terminal."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -37,10 +37,10 @@ all = ["kafka-python>=2.0.0"]
 lgtm-observe = "lgtm_observe.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/adjoint-io/lgtm-observe"
-Documentation = "https://github.com/adjoint-io/lgtm-observe#readme"
-Repository = "https://github.com/adjoint-io/lgtm-observe"
-Issues = "https://github.com/adjoint-io/lgtm-observe/issues"
+Homepage = "https://github.com/Adjoint-uk/lgtm-observe"
+Documentation = "https://github.com/Adjoint-uk/lgtm-observe#readme"
+Repository = "https://github.com/Adjoint-uk/lgtm-observe"
+Issues = "https://github.com/Adjoint-uk/lgtm-observe/issues"
 
 [build-system]
 requires = ["hatchling"]
