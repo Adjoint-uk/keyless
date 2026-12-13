@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {"metric": {"spiffe_id": "spiffe://example.test/node-a/reader-agent", "agent_policy_decision": "allow"},
+       "value": [1765574830.0, "12"]},
+      {"metric": {"spiffe_id": "spiffe://example.test/node-a/reader-agent", "agent_policy_decision": "deny"},
+       "value": [1765574830.0, "1"]}
+    ]
+  }
+}
