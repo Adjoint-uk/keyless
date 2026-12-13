@@ -24,17 +24,34 @@ CONTRACT_FIELDS = (
     "agent.credential.ttl",
     "agent.credential.policy",
     "agent.credential.role",
+    "agent.credential.operation",
+    "agent.credential.kind",
+    "agent.principal.kind",
+    "agent.auth.method",
     "agent.approval.id",
     "agent.approval.state",
+    "agent.policy.engine",
+    "agent.policy.path",
     "http.request.id",
     "http.request.method",
     "http.response.status_code",
     "url.template",
+    "url.path",
+    "envoy.response_flags",
+    "envoy.response_code_details",
+    "duration_ms",
     "error.type",
     "trace_id",
     "span_id",
     "service.name",
 )
+
+# Envoy writes "-" for a value it does not have (no identity, no run header).
+MISSING = ("", "-")
+
+
+def present(value) -> bool:
+    return value not in MISSING and value is not None
 
 _TO_DOTTED = {name.replace(".", "_"): name for name in CONTRACT_FIELDS}
 

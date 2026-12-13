@@ -7,16 +7,16 @@ has a workload identity (SPIFFE), every outbound call goes through a policy-chec
 and audited centrally. It reads the audit trail those components write to Loki, Tempo and Prometheus, and answers
 questions about agents directly instead of making you write LogQL.
 
-> Status: **step 1 of the rebuild** (core). This package was `adjoint-lgtm-observe`, a general LGTM + Kafka CLI.
+> Status: **step 2 of the rebuild** (`run` and `refused`). This package was `adjoint-lgtm-observe`, a general LGTM + Kafka CLI.
 > It is being rebuilt around agent questions. The question commands land in the next releases.
 
 ## Questions it answers
 
 | Command | Question | Status |
 |---------|----------|--------|
-| `keyless run <run-id>` | What did this run do, in order: calls, policy decisions, credential reads, approvals | next |
+| `keyless run <run-id>` | What did this run do, in order: proxied calls, policy decisions, approvals | **available** |
 | `keyless access <spiffe-id>` | What was this identity granted, what did it actually call, and what is unused | planned |
-| `keyless refused` | Which calls were refused or had no identity, and which rule refused them | next |
+| `keyless refused` | Which calls were refused or had no identity, plus refused OpenBao requests and failed logins | **available** |
 | `keyless cost` | What runs and models cost, against the monthly budget | planned |
 | `keyless mcp` | The same four questions as read-only MCP tools for agents | planned |
 | `keyless status` | Can keyless reach Loki, Tempo and Prometheus | **available** |
@@ -25,6 +25,17 @@ questions about agents directly instead of making you write LogQL.
 Every command takes `--json` and prints one shape (`"schema": "keyless/v1"`) with the field names of the telemetry
 contract (`spiffe.id`, `agent.run.id`, `agent.policy.decision`, `url.template`, ...), plus a link to the matching
 Grafana dashboard so a person can check what an agent was told.
+
+Examples:
+
+```bash
+keyless run demo-keyless-20261212T212709Z --since 2d
+keyless refused --since 24h
+keyless refused --id spiffe://example.test/node-a/reader-agent --json
+```
+
+`run` needs the agent to send its run id in the `x-agent-run-id` header. OpenBao records carry no run id, so
+credential reads are not part of `run`, and `refused --run` leaves OpenBao out.
 
 ## Install
 
