@@ -40,7 +40,7 @@ credential reads are not part of `run`, and `refused --run` leaves OpenBao out.
 ## Install
 
 ```bash
-pip install keyless        # not published under this name yet; see Releasing
+pip install keyless
 uv tool install keyless
 ```
 
