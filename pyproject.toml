@@ -1,6 +1,6 @@
 [project]
 name = "keyless"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Ask the audit trail what AI agents did, what they were allowed, and what it cost."
 readme = "README.md"
 license = {text = "Apache-2.0"}
