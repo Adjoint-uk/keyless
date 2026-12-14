@@ -1,13 +1,13 @@
 """Field names from the telemetry contract (adjoint-infra ADR 0008).
 
 Loki's OTLP endpoint stores log attributes as structured metadata with dots turned into underscores
-(``spiffe.id`` becomes ``spiffe_id``). Queries must use the underscored form; everything keyless prints uses the
+(``spiffe.id`` becomes ``spiffe_id``). Queries must use the underscored form; everything runaudit prints uses the
 dotted contract names, so scripts and agents never depend on how Loki spells a label.
 """
 
 from __future__ import annotations
 
-# Contract names keyless reads. Order is the order they are printed in.
+# Contract names runaudit reads. Order is the order they are printed in.
 CONTRACT_FIELDS = (
     "event.name",
     "spiffe.id",

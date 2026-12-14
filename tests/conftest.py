@@ -45,7 +45,7 @@ class FakeOpener:
 def no_config(tmp_path, monkeypatch):
     """Isolate tests from the developer's own settings."""
     for key in list(__import__("os").environ):
-        if key.startswith("KEYLESS_"):
+        if key.startswith("RUNAUDIT_"):
             monkeypatch.delenv(key)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     return tmp_path

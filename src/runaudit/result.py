@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 from .timeutil import Window
 
-SCHEMA = "keyless/v1"
+SCHEMA = "runaudit/v1"
 DASHBOARD_UID = "credentials"  # adjoint-infra k8s/monitoring/grafana-dashboard-credentials.yaml
 
 

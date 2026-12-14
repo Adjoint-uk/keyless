@@ -1,4 +1,4 @@
-"""keyless command line.
+"""runaudit command line.
 
 Commands so far: ``run`` and ``refused`` (step 2), ``config`` and ``status`` (step 1). ``access``, ``cost`` and
 ``mcp`` come in later steps.
@@ -68,14 +68,14 @@ def build_parser() -> argparse.ArgumentParser:
     # before the command back to False.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
-                        help="print the result as JSON (schema keyless/v1)")
+                        help="print the result as JSON (schema runaudit/v1)")
 
     parser = argparse.ArgumentParser(
-        prog="keyless",
+        prog="runaudit",
         description="Ask the audit trail what agents did, what they were allowed, and what it cost.",
     )
-    parser.add_argument("--json", action="store_true", help="print the result as JSON (schema keyless/v1)")
-    parser.add_argument("--version", action="version", version=f"keyless {__version__}")
+    parser.add_argument("--json", action="store_true", help="print the result as JSON (schema runaudit/v1)")
+    parser.add_argument("--version", action="version", version=f"runaudit {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
     sub.add_parser("config", parents=[common], help="show the settings in use (the token is never shown)")
     sub.add_parser("status", parents=[common], help="check that Loki, Tempo and Prometheus answer")
@@ -103,15 +103,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         cfg = config_mod.load()
     except ValueError as e:
-        print(f"keyless: {e}", file=sys.stderr)
+        print(f"runaudit: {e}", file=sys.stderr)
         return EXIT_USAGE
     try:
         return COMMANDS[args.command](cfg, args)
     except ValueError as e:
-        print(f"keyless: {e}", file=sys.stderr)
+        print(f"runaudit: {e}", file=sys.stderr)
         return EXIT_USAGE
     except QueryError as e:
-        print(f"keyless: {e}", file=sys.stderr)
+        print(f"runaudit: {e}", file=sys.stderr)
         return EXIT_QUERY
 
 

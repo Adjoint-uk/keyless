@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from keyless.fields import contract_name, logql_value, loki_label, to_contract
-from keyless.result import Result, dashboard_url, render_json, render_text
-from keyless.timeutil import Window, parse_duration
+from runaudit.fields import contract_name, logql_value, loki_label, to_contract
+from runaudit.result import Result, dashboard_url, render_json, render_text
+from runaudit.timeutil import Window, parse_duration
 
 
 def test_label_round_trip():
@@ -46,7 +46,7 @@ def test_json_shape():
     r = Result("refused", w, summary={"refused": 1}, items=[{"spiffe.id": "x"}], notes=["n"],
                grafana_url="https://g/d/credentials")
     data = json.loads(render_json(r))
-    assert data["schema"] == "keyless/v1"
+    assert data["schema"] == "runaudit/v1"
     assert list(data) == ["schema", "command", "window", "summary", "items", "notes", "grafana_url"]
 
 
