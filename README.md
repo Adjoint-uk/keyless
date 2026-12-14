@@ -91,7 +91,7 @@ uv run ruff check src/ tests/
 Push a `v*` tag that matches `version` in `pyproject.toml` and `__version__` in `src/keyless/__init__.py`. The
 `Publish to PyPI` workflow (`.github/workflows/release.yml`) checks the match, builds with `uv build`, and publishes
 with PyPI Trusted Publishing (environment `pypi`). Before the first release as `keyless`, add a pending trusted
-publisher for the `keyless` project on PyPI: owner `Adjoint-uk`, repository `lgtm-observe`, workflow `release.yml`,
+publisher for the `keyless` project on PyPI: owner `Adjoint-uk`, repository `keyless`, workflow `release.yml`,
 environment `pypi`.
 
 ## License

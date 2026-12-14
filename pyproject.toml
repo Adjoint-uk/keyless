@@ -36,10 +36,10 @@ dev = [
 keyless = "keyless.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Adjoint-uk/lgtm-observe"
-Documentation = "https://github.com/Adjoint-uk/lgtm-observe#readme"
-Repository = "https://github.com/Adjoint-uk/lgtm-observe"
-Issues = "https://github.com/Adjoint-uk/lgtm-observe/issues"
+Homepage = "https://github.com/Adjoint-uk/keyless"
+Documentation = "https://github.com/Adjoint-uk/keyless#readme"
+Repository = "https://github.com/Adjoint-uk/keyless"
+Issues = "https://github.com/Adjoint-uk/keyless/issues"
 
 [build-system]
 requires = ["hatchling"]
