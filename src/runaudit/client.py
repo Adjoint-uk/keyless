@@ -60,7 +60,7 @@ class Client:
         return {"loki": c.loki_url, "tempo": c.tempo_url, "prometheus": c.prometheus_url}[store]
 
     def _headers(self, store: str) -> dict:
-        headers = {"Accept": "application/json", "User-Agent": "keyless"}
+        headers = {"Accept": "application/json", "User-Agent": "runaudit"}
         if self.config.mode == "grafana":
             headers["Authorization"] = f"Bearer {self.config.grafana_token}"
         elif store == "loki":

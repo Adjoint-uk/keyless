@@ -1,4 +1,4 @@
-"""Settings: built-in defaults, then ~/.config/keyless.json, then KEYLESS_* environment variables.
+"""Settings: built-in defaults, then ~/.config/runaudit.json, then RUNAUDIT_* environment variables.
 
 Two ways to reach the stores (plan, "Reaching the stores"):
 
@@ -42,15 +42,15 @@ class Config:
             problems.append(f"mode must be one of {', '.join(MODES)}, not {self.mode!r}")
         elif self.mode == "grafana":
             if not self.grafana_url:
-                problems.append("grafana mode needs KEYLESS_GRAFANA_URL")
+                problems.append("grafana mode needs RUNAUDIT_GRAFANA_URL")
             if not self.grafana_token:
                 problems.append(
-                    "grafana mode needs a token: KEYLESS_GRAFANA_TOKEN or KEYLESS_GRAFANA_TOKEN_FILE"
+                    "grafana mode needs a token: RUNAUDIT_GRAFANA_TOKEN or RUNAUDIT_GRAFANA_TOKEN_FILE"
                 )
         else:
             for name in ("loki_url", "tempo_url", "prometheus_url"):
                 if not getattr(self, name):
-                    problems.append(f"direct mode needs KEYLESS_{name.upper()}")
+                    problems.append(f"direct mode needs RUNAUDIT_{name.upper()}")
         if self.timeout <= 0:
             problems.append("timeout must be a positive number of seconds")
         return problems
@@ -64,7 +64,7 @@ class Config:
 
 def default_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "keyless.json"
+    return Path(base) / "runaudit.json"
 
 
 def load(path: Path | None = None, env: dict | None = None) -> Config:
@@ -73,7 +73,7 @@ def load(path: Path | None = None, env: dict | None = None) -> Config:
     config = Config()
     known = {f.name: f.type for f in fields(Config)}
 
-    path = Path(env["KEYLESS_CONFIG"]) if "KEYLESS_CONFIG" in env else (path or default_path())
+    path = Path(env["RUNAUDIT_CONFIG"]) if "RUNAUDIT_CONFIG" in env else (path or default_path())
     if path.exists():
         try:
             data = json.loads(path.read_text())
@@ -84,23 +84,23 @@ def load(path: Path | None = None, env: dict | None = None) -> Config:
         if "grafana_token" in data:
             raise ValueError(
                 f"{path} holds grafana_token; keep the token out of files and use "
-                "KEYLESS_GRAFANA_TOKEN or KEYLESS_GRAFANA_TOKEN_FILE"
+                "RUNAUDIT_GRAFANA_TOKEN or RUNAUDIT_GRAFANA_TOKEN_FILE"
             )
         for key, value in data.items():
             if key in known:
                 setattr(config, key, value)
 
     for name in known:
-        value = env.get(f"KEYLESS_{name.upper()}")
+        value = env.get(f"RUNAUDIT_{name.upper()}")
         if value is not None and value != "":
             setattr(config, name, value)
 
-    token_file = env.get("KEYLESS_GRAFANA_TOKEN_FILE")
+    token_file = env.get("RUNAUDIT_GRAFANA_TOKEN_FILE")
     if token_file and not config.grafana_token:
         try:
             config.grafana_token = Path(token_file).read_text().strip()
         except OSError as e:
-            raise ValueError(f"cannot read KEYLESS_GRAFANA_TOKEN_FILE: {e}") from e
+            raise ValueError(f"cannot read RUNAUDIT_GRAFANA_TOKEN_FILE: {e}") from e
 
     try:
         config.timeout = int(config.timeout)

@@ -3,8 +3,8 @@ import urllib.parse
 
 import pytest
 
-from keyless.client import Client, QueryError, parse_loki_streams, parse_series
-from keyless.config import Config
+from runaudit.client import Client, QueryError, parse_loki_streams, parse_series
+from runaudit.config import Config
 
 from .conftest import FakeOpener, fixture
 
@@ -89,7 +89,7 @@ def test_not_json():
 
 
 def test_incomplete_config_is_refused():
-    with pytest.raises(ValueError, match="KEYLESS_GRAFANA_URL"):
+    with pytest.raises(ValueError, match="RUNAUDIT_GRAFANA_URL"):
         Client(Config())
 
 

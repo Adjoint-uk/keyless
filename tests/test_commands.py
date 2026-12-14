@@ -3,10 +3,10 @@
 import json
 import urllib.parse
 
-from keyless import cli, commands
-from keyless.client import Client
-from keyless.config import Config
-from keyless.timeutil import Window
+from runaudit import cli, commands
+from runaudit.client import Client
+from runaudit.config import Config
+from runaudit.timeutil import Window
 
 AGENT = "spiffe://example.test/node-a/reader-agent"
 RUN = "demo-run-1"
@@ -138,8 +138,8 @@ def test_refused_by_run_skips_openbao_and_says_so():
 
 
 def test_cli_run_text_and_json(capsys, no_config, monkeypatch):
-    monkeypatch.setenv("KEYLESS_GRAFANA_URL", "https://grafana.example")
-    monkeypatch.setenv("KEYLESS_GRAFANA_TOKEN", "t")
+    monkeypatch.setenv("RUNAUDIT_GRAFANA_URL", "https://grafana.example")
+    monkeypatch.setenv("RUNAUDIT_GRAFANA_TOKEN", "t")
     monkeypatch.setattr(commands, "run", lambda c, r, w: commands.Result("run", w, {"run": r}, [{"time": "t",
                                                                                          "event": "call"}]))
     assert cli.main(["run", RUN, "--since", "2d"]) == cli.EXIT_OK
@@ -150,8 +150,8 @@ def test_cli_run_text_and_json(capsys, no_config, monkeypatch):
 
 
 def test_cli_bad_since_and_query_error(capsys, no_config, monkeypatch):
-    monkeypatch.setenv("KEYLESS_GRAFANA_URL", "https://grafana.example")
-    monkeypatch.setenv("KEYLESS_GRAFANA_TOKEN", "t")
+    monkeypatch.setenv("RUNAUDIT_GRAFANA_URL", "https://grafana.example")
+    monkeypatch.setenv("RUNAUDIT_GRAFANA_TOKEN", "t")
     assert cli.main(["refused", "--since", "soon"]) == cli.EXIT_USAGE
 
     def boom(*a, **k):
